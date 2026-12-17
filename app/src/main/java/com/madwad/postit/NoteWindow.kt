@@ -475,31 +475,58 @@ class NoteWindow(private val svc: NoteService, var board: Board) :
             val n = Repo.notes[id] ?: continue
             val active = id == board.activeId
             val tc = textColorFor(n.color)
+
+            val tab = LinearLayout(context)
+            tab.orientation = LinearLayout.HORIZONTAL
+            tab.gravity = Gravity.CENTER_VERTICAL
+            tab.background = GradientDrawable().apply {
+                cornerRadius = dp(8).toFloat()
+                setColor(withAlpha(n.color, if (active) min(1f, Repo.opacity + 0.22f) else Repo.opacity * 0.55f))
+                if (active) setStroke(max(1, dp(1)), withAlpha(tc, 0.35f))
+            }
+
             val t = TextView(context)
             t.text = n.title
             t.setSingleLine()
             t.ellipsize = TextUtils.TruncateAt.END
             t.gravity = Gravity.CENTER_VERTICAL
             t.textSize = 13f
-            t.setPadding(dp(8), 0, dp(8), 0)
+            t.setPadding(dp(8), 0, dp(2), 0)
             t.setTextColor(tc)
             t.typeface = if (active) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            t.background = GradientDrawable().apply {
-                cornerRadius = dp(8).toFloat()
-                setColor(withAlpha(n.color, if (active) min(1f, Repo.opacity + 0.22f) else Repo.opacity * 0.55f))
-                if (active) setStroke(max(1, dp(1)), withAlpha(tc, 0.35f))
+            tab.addView(t, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+
+            // × closes only this tab. The note stays saved in the app.
+            val x = TextView(context)
+            x.text = "×"
+            x.textSize = 16f
+            x.gravity = Gravity.CENTER
+            x.setTextColor(tc)
+            x.alpha = if (active) 0.85f else 0.6f
+            x.contentDescription = "Close tab"
+            x.setOnClickListener {
+                if (editing && board.activeId == id) svc.stopEditing(this)
+                Repo.closeNote(board, id)
+                Toast.makeText(context, "Tab closed. Reopen it from Mader Notes.", Toast.LENGTH_SHORT).show()
             }
-            t.setOnClickListener {
+            tab.addView(x, LinearLayout.LayoutParams(dp(22), LinearLayout.LayoutParams.MATCH_PARENT))
+
+            val select = OnClickListener {
                 if (board.activeId != id) Repo.activate(board, id)
                 if (!editing) svc.bringToFront(this)
             }
-            t.setOnLongClickListener {
+            val pop = OnLongClickListener {
                 if (board.noteIds.size > 1) {
                     Repo.popOut(board, id)
                     true
                 } else false
             }
-            tabs.addView(t, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = dp(3) })
+            tab.setOnClickListener(select)
+            tab.setOnLongClickListener(pop)
+            t.setOnClickListener(select)
+            t.setOnLongClickListener(pop)
+
+            tabs.addView(tab, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = dp(3) })
             tabViews[id] = t
         }
     }

@@ -165,7 +165,7 @@ class MainActivity : Activity() {
         tips.text = """
             • Drag a note by its top bar to move it anywhere, even over app icons.
             • Drag the ◢ corner to resize.
-            • Tabs along the top switch between notes. + adds a new tab.
+            • Tabs along the top switch between notes. + adds a new tab, and × on a tab closes just that tab.
             • Hold a tab to pop it out into its own note. Use ⋯ then "Dock as tab" to put it back.
             • – minimizes every note. Tap the Mader Notes notification to bring them back.
             • Add the "New note" widget to your home screen (long-press the home screen, Widgets, Mader Notes) for a one-tap new note.
