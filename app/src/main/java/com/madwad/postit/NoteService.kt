@@ -106,6 +106,10 @@ class NoteService : Service() {
             }
             ACTION_HIDE -> Repo.setMinimized(true)
             ACTION_NEW -> {
+                if (!Settings.canDrawOverlays(this)) {
+                    openSettings()
+                    return START_NOT_STICKY
+                }
                 val n = Repo.newNote()
                 handler.postDelayed({
                     Repo.boardOf(n.id)?.let { b -> views[b.id] }?.let { startEditing(it) }

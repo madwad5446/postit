@@ -168,6 +168,7 @@ class MainActivity : Activity() {
             • Tabs along the top switch between notes. + adds a new tab.
             • Hold a tab to pop it out into its own note. Use ⋯ then "Dock as tab" to put it back.
             • – minimizes every note. Tap the Mader Notes notification to bring them back.
+            • Add the "New note" widget to your home screen (long-press the home screen, Widgets, Mader Notes) for a one-tap new note.
             • For a one-tap switch, add the "Sticky notes" tile: pull down Quick Settings, tap the pencil, and drag it in.
             • ⋯ on a note: change its color, choose "Over apps" or "Home screen only", close the tab, or delete the note.
             • Closing a tab only takes it off the screen. Open it again from "Your notes" above.
