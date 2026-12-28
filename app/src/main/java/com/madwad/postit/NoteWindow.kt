@@ -373,6 +373,23 @@ class NoteWindow(private val svc: NoteService, var board: Board) :
         }
     }
 
+    private var hidden = false
+
+    /** Invisible and untouchable but still on screen (used for "Home screen only" notes inside apps). */
+    fun setHidden(h: Boolean) {
+        if (h == hidden) return
+        hidden = h
+        if (h) {
+            if (editing) setEditing(false)
+            lp.alpha = 0f
+            lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        } else {
+            lp.alpha = 1f
+            lp.flags = lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        }
+        updateLayout()
+    }
+
     fun setEditing(on: Boolean) {
         if (on == editing) return
         editing = on

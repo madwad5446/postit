@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Mader Notes</string>
     <string name="widget_desc">One tap to start a new sticky note</string>
+    <string name="toggle_widget_desc">One tap to show or minimize your floating notes</string>
+    <string name="note_widget_desc">Pin a see-through note to this home screen panel</string>
 </resources>

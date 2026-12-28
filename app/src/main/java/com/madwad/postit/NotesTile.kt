@@ -36,19 +36,15 @@ class NotesTile : TileService() {
     override fun onClick() {
         super.onClick()
         Repo.init(this)
-        if (!Settings.canDrawOverlays(this)) {
-            openApp()
-            return
-        }
-        if (NoteService.running) NoteService.send(this, NoteService.ACTION_TOGGLE)
-        else NoteService.send(this, NoteService.ACTION_SHOW)
+        // The invisible trampoline screen starts the notes (or opens setup if permission is missing).
+        launch(Intent(this, TrampolineActivity::class.java).setAction(NoteService.ACTION_TOGGLE))
     }
 
     @Suppress("DEPRECATION")
-    private fun openApp() {
-        val i = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    private fun launch(i: Intent) {
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Build.VERSION.SDK_INT >= 34) {
-            startActivityAndCollapse(PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_IMMUTABLE))
+            startActivityAndCollapse(PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         } else {
             startActivityAndCollapse(i)
         }

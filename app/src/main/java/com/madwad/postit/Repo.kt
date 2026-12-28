@@ -184,7 +184,21 @@ object Repo {
         }
         o.put("notes", na).put("boards", ba).put("min", minimized)
         prefs.edit().putString("data", o.toString()).apply()
+        refreshWidgets()
     }
+
+    private fun refreshWidgets() {
+        try {
+            NoteWidget.updateAll(appCtx)
+        } catch (_: Exception) {
+        }
+    }
+
+    // ---------------- pinned note widgets ----------------
+
+    fun widgetNote(widgetId: Int): Long = prefs.getLong("w_$widgetId", -1L)
+    fun setWidgetNote(widgetId: Int, noteId: Long) = prefs.edit().putLong("w_$widgetId", noteId).apply()
+    fun forgetWidget(widgetId: Int) = prefs.edit().remove("w_$widgetId").apply()
 
     fun saveSoon() {
         handler.removeCallbacks(saveRunnable)
@@ -201,6 +215,7 @@ object Repo {
     /** Only the look changed (settings screen); redraw notes on screen. */
     fun styleChanged() {
         serviceListener?.invoke()
+        refreshWidgets()
     }
 
     // ---------------- operations ----------------
@@ -239,6 +254,15 @@ object Repo {
         b.activeId = n.id
         minimized = false
         changed()
+        return n
+    }
+
+    /** A saved note that is not put on screen (used when pinning a new note widget). */
+    fun createNote(): Note {
+        val n = Note(newId(), "", defaultColor)
+        notes[n.id] = n
+        saveNow()
+        uiListener?.invoke()
         return n
     }
 

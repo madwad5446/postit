@@ -3,6 +3,9 @@ package com.madwad.postit
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -221,13 +224,6 @@ class MainActivity : Activity() {
             "Usage access", HomeWatcher.hasAccess(this),
             "Only needed for \"Home screen only\" notes, so they hide when an app opens. Find Mader Notes in the list and turn it on."
         ) { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
-        if (Build.VERSION.SDK_INT >= 33) {
-            statusRow(
-                "Notifications",
-                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
-                "Lets the notification minimize and recall your notes."
-            ) { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 5) }
-        }
     }
 
     private fun statusRow(name: String, ok: Boolean, desc: String, fix: () -> Unit) {
@@ -275,6 +271,7 @@ class MainActivity : Activity() {
                     NoteService.send(this, NoteService.ACTION_REFRESH)
                 }
             })
+            r.addView(button("Pin") { pinToHome(n.id) })
             r.addView(button("Delete") {
                 AlertDialog.Builder(this)
                     .setTitle("Delete this note?")
@@ -285,6 +282,19 @@ class MainActivity : Activity() {
             })
             notesBox.addView(r)
         }
+    }
+
+    /** Ask the launcher to place a note widget for this note on the home screen. */
+    private fun pinToHome(noteId: Long) {
+        val mgr = AppWidgetManager.getInstance(this)
+        if (!mgr.isRequestPinAppWidgetSupported) {
+            Toast.makeText(this, "Long-press your home screen, tap Widgets, then drag in Mader Notes \"Pinned note\".", Toast.LENGTH_LONG).show()
+            return
+        }
+        val cb = Intent(this, NoteWidget::class.java).setAction(NoteWidget.ACTION_PINNED).putExtra(NoteService.EXTRA_NOTE, noteId)
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+        val pi = PendingIntent.getBroadcast(this, noteId.toInt(), cb, flags)
+        mgr.requestPinAppWidget(ComponentName(this, NoteWidget::class.java), null, pi)
     }
 
     private fun styleChanged() {
