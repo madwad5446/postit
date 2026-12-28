@@ -22,7 +22,21 @@ class TrampolineActivity : Activity() {
                 null -> NoteService.ACTION_SHOW
                 else -> a
             }
-            NoteService.send(this, action, intent?.getLongExtra(NoteService.EXTRA_NOTE, -1L) ?: -1L)
+            val noteId = intent?.getLongExtra(NoteService.EXTRA_NOTE, -1L) ?: -1L
+            if (action == NoteService.ACTION_INPLACE) {
+                // The launcher tells us where on screen the tapped widget is.
+                val r = intent?.sourceBounds
+                val i = android.content.Intent(this, NoteService::class.java)
+                    .setAction(if (r != null) NoteService.ACTION_INPLACE else NoteService.ACTION_EDIT)
+                    .putExtra(NoteService.EXTRA_NOTE, noteId)
+                if (r != null) i.putExtra("bl", r.left).putExtra("bt", r.top).putExtra("br", r.right).putExtra("bb", r.bottom)
+                try {
+                    startService(i)
+                } catch (_: Exception) {
+                }
+            } else {
+                NoteService.send(this, action, noteId)
+            }
         }
         finish()
         @Suppress("DEPRECATION")

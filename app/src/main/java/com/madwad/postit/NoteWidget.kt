@@ -49,7 +49,7 @@ class NoteWidget : AppWidgetProvider() {
             if (Repo.bold) sp.setSpan(StyleSpan(Typeface.BOLD), 0, sp.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             v.setTextViewText(R.id.note_text, sp)
             val pi = if (n != null) {
-                trampoline(ctx, NoteService.ACTION_EDIT, 1000 + wid, n.id)
+                trampoline(ctx, NoteService.ACTION_INPLACE, 1000 + wid, n.id)
             } else {
                 val i = Intent(ctx, NoteWidgetConfigActivity::class.java)
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid)

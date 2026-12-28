@@ -25,6 +25,7 @@ class NoteService : Service() {
         const val ACTION_NEW = "com.madwad.postit.NEW"
         const val ACTION_EDIT = "com.madwad.postit.EDIT"
         const val ACTION_STOP = "com.madwad.postit.STOP"
+        const val ACTION_INPLACE = "com.madwad.postit.INPLACE"
         const val EXTRA_NOTE = "note"
 
         @Volatile
@@ -47,6 +48,7 @@ class NoteService : Service() {
     private lateinit var watcher: HomeWatcher
     private var onHome = true
     private val handler = Handler(Looper.getMainLooper())
+    private var inPlace: InPlaceEditor? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -89,6 +91,28 @@ class NoteService : Service() {
                     editSoon(noteId)
                 } else render()
             }
+            ACTION_INPLACE -> {
+                val l = intent.getIntExtra("bl", 0)
+                val t = intent.getIntExtra("bt", 0)
+                val r = intent.getIntExtra("br", 0)
+                val b = intent.getIntExtra("bb", 0)
+                if (Repo.notes.containsKey(noteId) && r > l && b > t && Settings.canDrawOverlays(this)) {
+                    inPlace?.close()
+                    val ed = InPlaceEditor(this, noteId, android.graphics.Rect(l, t, r, b)) {
+                        inPlace = null
+                        render()
+                    }
+                    inPlace = ed
+                    try {
+                        ed.show()
+                    } catch (_: Exception) {
+                        inPlace = null
+                    }
+                } else if (Repo.notes.containsKey(noteId)) {
+                    Repo.openNote(noteId)
+                    editSoon(noteId)
+                }
+            }
             ACTION_STOP -> {
                 stopSelf()
                 return START_NOT_STICKY
@@ -107,6 +131,13 @@ class NoteService : Service() {
     fun render() {
         if (!running) return
         if (!Settings.canDrawOverlays(this) || Repo.minimized || Repo.boards.isEmpty()) {
+            if (inPlace != null) {
+                // Typing into a pinned note: keep running, just take the floating notes down.
+                for (v in views.values) v.setShown(false)
+                views.clear()
+                watcher.setActive(false)
+                return
+            }
             // Nothing to show: take everything down and stop until called again.
             for (v in views.values) v.setShown(false)
             views.clear()
@@ -174,6 +205,8 @@ class NoteService : Service() {
     override fun onDestroy() {
         running = false
         handler.removeCallbacksAndMessages(null)
+        inPlace?.close()
+        inPlace = null
         for (v in views.values) v.setShown(false)
         views.clear()
         watcher.setActive(false)
